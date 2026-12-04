@@ -376,6 +376,11 @@ def species_payload(catalog: SpeciesCatalog) -> dict:
                 "min_tank_gallons": item.min_tank_gallons,
                 "min_school": item.min_school,
                 "temperament": item.temperament,
+                "waste_factor": item.waste_factor,
+                "fin_nipper": item.fin_nipper,
+                "long_fins": item.long_fins,
+                "predator": item.predator,
+                "prey_risk": item.prey_risk,
                 "note": item.note,
             }
             for item in catalog.species

@@ -98,6 +98,11 @@ def build_schedule(
             notes.append(
                 "Do not add fish until a single shared temperature range is chosen."
             )
+        if analysis.ph_overlap is None:
+            notes.append(
+                "Do not add fish until a single shared pH range is chosen or the water "
+                "is adjusted."
+            )
         if analysis.load_percent > 100:
             notes.append("The estimated load is over capacity; fix stocking before adding more fish.")
 

@@ -289,7 +289,11 @@ def analyze_stocking(
             )
 
         for predator, prey in ((a, b), (b, a)):
-            if predator.predator and prey.adult_size_in < predator.adult_size_in * 0.34:
+            if (
+                predator.predator
+                and prey.prey_risk
+                and prey.adult_size_in < predator.adult_size_in * 0.34
+            ):
                 findings.append(
                     Finding(
                         "warning",

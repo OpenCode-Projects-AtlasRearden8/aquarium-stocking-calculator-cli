@@ -155,6 +155,26 @@ def test_predator_warning_for_angelfish_and_small_fish():
     assert "predator:angelfish:neon-tetra" in codes
 
 
+def test_angelfish_does_not_flag_shelled_snail_as_prey():
+    analysis = analyze_stocking(
+        30,
+        stock(("angelfish", 1), ("nerite snail", 2)),
+        filter_gph=150,
+    )
+    codes = {item.code for item in analysis.findings}
+    assert "predator:angelfish:nerite-snail" not in codes
+
+
+def test_angelfish_flags_small_shrimp_as_prey():
+    analysis = analyze_stocking(
+        30,
+        stock(("angelfish", 1), ("amano shrimp", 3)),
+        filter_gph=150,
+    )
+    codes = {item.code for item in analysis.findings}
+    assert "predator:angelfish:amano-shrimp" in codes
+
+
 def test_multiple_bettas_are_an_error():
     analysis = analyze_stocking(20, stock(("betta", 2)), filter_gph=100)
     assert any(item.code == "betta_group" for item in analysis.findings)

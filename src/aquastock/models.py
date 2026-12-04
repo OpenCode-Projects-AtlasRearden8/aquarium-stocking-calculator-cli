@@ -22,6 +22,7 @@ class Species:
     fin_nipper: bool = False
     long_fins: bool = False
     predator: bool = False
+    prey_risk: bool = True
     note: str = ""
     aliases: tuple[str, ...] = field(default_factory=tuple)
 

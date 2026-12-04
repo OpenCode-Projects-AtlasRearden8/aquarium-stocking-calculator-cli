@@ -106,3 +106,5 @@ def test_species_renders():
     payload = json.loads(render_species_json(DEFAULT_CATALOG))
     assert len(payload["species"]) == len(DEFAULT_CATALOG.species)
     assert "key" in payload["species"][0]
+    assert "waste_factor" in payload["species"][0]
+    assert "prey_risk" in payload["species"][0]

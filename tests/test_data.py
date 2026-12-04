@@ -17,6 +17,7 @@ def test_species_ranges_are_sane():
         assert item.min_school >= 1
         assert item.temperament in {"community", "semi-aggressive", "aggressive"}
         assert item.waste_factor > 0
+        assert isinstance(item.prey_risk, bool)
 
 
 def test_catalog_finds_key_name_alias_and_scientific_name():

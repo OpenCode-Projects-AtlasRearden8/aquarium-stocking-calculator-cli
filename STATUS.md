@@ -13,7 +13,8 @@ check a stocking plan before buying fish. It includes:
   size, schooling minimum, temperament, fin-nipping, and predator traits.
 - Compatibility findings for weak/strong filtration, overstocking, minimum tank
   size, schooling counts, multiple bettas, fin-nippers with long-finned fish,
-  two semi-aggressive species, and predator/prey size risk.
+  two semi-aggressive species, and predator/prey size risk. Shelled nerite snails
+  are exempt from the predator-size rule; small shrimp are not.
 - Shared temperature and pH range calculation, plus a conflict explanation when
   no shared range exists.
 - A four-week (configurable) water-change and testing schedule with an optional
@@ -22,6 +23,8 @@ check a stocking plan before buying fish. It includes:
 - An optional OpenAI-compatible explanation path, defaulting to Ollama at
   `http://localhost:11434/v1` with model `llama3.2`. Failures are reported but
   never break the deterministic report.
+- Daily-test notes for pH conflicts as well as temperature conflicts in a new
+  or cycling tank.
 - An offline pytest suite, README, MIT LICENSE, `.gitignore`, and this status file.
 
 ## How to run
@@ -69,18 +72,27 @@ python3 -m pytest
 
 ## Verification results
 
-- `python3 -m pytest` - **89 passed** in 0.26s, no network required.
+- `python3 -m pytest` - **101 passed** in 0.35s, no network required.
 - `python3 -m compileall -q src tests` - passed.
+- Built a wheel with `python3 -m pip wheel . --no-build-isolation`; the wheel
+  contains the LICENSE and all 11 Python modules.
+- Installed that wheel into a temporary virtual environment with
+  `pip install --no-index --no-deps`; `aquastock --version` printed `0.1.0` and
+  the installed console script produced valid JSON with a 72.1% load.
 - Example 29-gallon community report ran successfully: 17 fish, 20.91/29 load
   units (72.1%), Comfortable, no findings.
 - Markdown export was generated and inspected; JSON export parsed with
   `json.load` and contained the expected 4 schedule weeks.
-- A temporary virtual environment installed the package with
+- An editable install was also verified with
   `pip install -e . --no-build-isolation`; the resulting `aquastock --version`
-  command printed `aquastock 0.1.0`, and the console script produced valid JSON.
+  command printed `aquastock 0.1.0`.
 - The `--explain` path against an unreachable endpoint exited 0, printed the
   normal report, and showed a graceful "Not available" note.
 - `idea.md` was written first with VERDICT: BUILD before implementation.
+- README quality review added a "Why this exists" section, a verified example,
+  filter-GPH guidance, a findings legend, and the JSON status behavior.
+- Quality-gate tests check the exact LICENSE line, README Usage/credit, the
+  `idea.md` verdict, the package version, and the absence of workflow files.
 - No `.github/workflows` files, remote repositories, keys, or personal data were
   added. All work is local.
 
@@ -95,7 +107,11 @@ python3 -m pytest
 - Bioload is an estimate, not a test-kit reading. The tool does not diagnose
   disease, prescribe medication, or replace observation.
 - Compatibility rules are heuristics. Individual fish can still behave
-  unexpectedly.
+  unexpectedly. The predator rule is size-based; the `prey_risk` trait keeps
+  shelled nerite snails out of that warning, but unusual pairs can still be wrong.
+- A completed report exits 0 even when findings include an ERROR. There is no
+  `--strict` flag yet; scripts should inspect JSON `status.code` and `findings`.
+- No GUI or web interface; the tool is intentionally a CLI.
 - The optional explanation depends on the selected model and can be wrong. The
   deterministic report is the source of truth.
 - Schedule state is generated fresh each run; there is no saved history,

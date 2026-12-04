@@ -10,6 +10,18 @@ default) can explain the result in plain English.
 not a replacement for a liquid test kit. Fish health depends on cycling,
 temperature stability, maintenance, and daily observation.
 
+## Why this exists
+
+New keepers usually collect stocking advice one forum reply at a time. One
+thread says "one inch per gallon," another says the filter is fine, and a third
+mentions a temperature problem only after the fish are already home. The pieces
+are hard to compare, and nobody hands you a written maintenance plan.
+
+AquaStock puts those pieces in one place: tank volume, filter flow, adult fish
+size, temperature, pH, schooling needs, and temperament. You get a report you can
+read before buying fish, export for your own notes, or hand to someone helping
+you. It is deliberately local-first and small enough to understand.
+
 ## What it does
 
 - Estimates bioload from tank volume, filter GPH, adult fish size, and a
@@ -44,6 +56,10 @@ List supported species:
 ```bash
 PYTHONPATH=src python3 -m aquastock --list-species
 ```
+
+The example above should report 17 fish, **20.91 / 29 load units (72.1%)**,
+**Comfortable**, and no findings. If your numbers differ, check the tank volume,
+filter GPH, and species spelling.
 
 ## Install as an `aquastock` command
 
@@ -98,6 +114,9 @@ If `--filter-gph` is omitted, AquaStock assumes 5x turnover and says so in the
 report. If `--temp` or `--ph` is omitted, it uses the middle of the range shared
 by every selected species. The output is intentionally honest: it shows the
 species that conflict rather than hiding a mismatch behind one average.
+
+If the filter box only gives a model number, look up its rated gallons per hour
+in the manual or the manufacturer's page. Use the rated flow, not the tank size.
 
 ### Export Markdown and JSON
 
@@ -212,6 +231,19 @@ aquastock --list-species --format json --output species.json
 | `--list-species` | Print the built-in species table. |
 | `--version` | Print the version. |
 
+## How to read the findings
+
+| Label | Meaning | What to do |
+| --- | --- | --- |
+| **ERROR** | A hard conflict or capacity problem | Change the stock, filter, or tank before adding fish. |
+| **WARNING** | A risk that needs judgment | Watch behavior, test the water, and adjust. |
+| **INFO** | An assumption AquaStock made | Supply the missing value if you have it. |
+
+A completed report exits with code 0 even when it contains an `ERROR` finding,
+because the report itself succeeded. For scripts, read `status.code` and
+`findings` from the JSON output. `status.code` is `ok`, `review`, or
+`needs_changes`.
+
 ## How the estimate works
 
 AquaStock uses a transparent planning formula:
@@ -240,7 +272,13 @@ Load bands are:
 Temperature and pH use the overlap shared by every selected species. If there is
 no overlap, AquaStock names the species at each edge of the conflict. Compatibility
 checks cover minimum tank size, schooling counts, betta groups, fin nippers versus
-long fins, two semi-aggressive species, and predator/prey size differences.
+long fins, two semi-aggressive species, and predator/prey size differences. Shelled
+nerite snails are exempt from the predator-size rule because an angelfish is not
+expected to eat one; small shrimp remain flagged.
+
+The built-in profiles are care summaries for planning, not a definitive species
+database. When a source disagrees with AquaStock, use the more conservative range
+and verify with a current species-specific guide.
 
 ## Water-change and testing plan
 

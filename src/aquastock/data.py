@@ -23,6 +23,7 @@ def _species(
     fin_nipper: bool = False,
     long_fins: bool = False,
     predator: bool = False,
+    prey_risk: bool = True,
     note: str = "",
     aliases: tuple[str, ...] = (),
 ) -> Species:
@@ -42,6 +43,7 @@ def _species(
         fin_nipper=fin_nipper,
         long_fins=long_fins,
         predator=predator,
+        prey_risk=prey_risk,
         note=note,
         aliases=aliases,
     )
@@ -384,6 +386,7 @@ SPECIES: tuple[Species, ...] = (
         1,
         "community",
         0.25,
+        prey_risk=False,
         note="Low waste, but a tight lid is needed because nerites can climb out.",
         aliases=("nerite", "nerite snails"),
     ),

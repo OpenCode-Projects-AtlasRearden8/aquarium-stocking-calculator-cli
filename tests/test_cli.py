@@ -191,6 +191,36 @@ def test_invalid_filter_is_an_error(capsys):
     assert "Filter capacity" in err
 
 
+def test_invalid_weeks_is_an_error(capsys):
+    code, out, err = run(
+        capsys,
+        [
+            "--gallons",
+            "20",
+            "--filter-gph",
+            "100",
+            "--stock",
+            "neon tetra=6",
+            "--weeks",
+            "0",
+        ],
+    )
+    assert code == 2
+    assert "Weeks must be between" in err
+
+
+def test_list_species_markdown_file(capsys, tmp_path):
+    path = tmp_path / "species.md"
+    code, out, err = run(
+        capsys,
+        ["--list-species", "--format", "markdown", "--output", str(path)],
+    )
+    assert code == 0
+    assert out == ""
+    assert err == ""
+    assert path.read_text(encoding="utf-8").startswith("# AquaStock supported species")
+
+
 def test_bad_output_path_is_an_error(capsys, tmp_path):
     code, out, err = run(
         capsys,
@@ -259,6 +289,38 @@ def test_explain_failure_does_not_break_report(monkeypatch, capsys):
     assert err == ""
     assert "Not available: Ollama is offline." in out
     assert "WATER-CHANGE & TESTING PLAN" in out
+
+
+def test_explain_passes_custom_endpoint_and_model(monkeypatch, capsys):
+    seen = {}
+
+    def fake_request(prompt, **kwargs):
+        seen.update(kwargs)
+        return ExplainResult(ok=True, text="ok")
+
+    monkeypatch.setattr(cli, "request_explanation", fake_request)
+    code, _, _ = run(
+        capsys,
+        [
+            "--gallons",
+            "20",
+            "--filter-gph",
+            "100",
+            "--stock",
+            "neon tetra=6",
+            "--explain",
+            "--llm-base",
+            "http://example.test/v1",
+            "--llm-model",
+            "small-model",
+            "--llm-timeout",
+            "7",
+        ],
+    )
+    assert code == 0
+    assert seen["base_url"] == "http://example.test/v1"
+    assert seen["model"] == "small-model"
+    assert seen["timeout"] == 7
 
 
 def test_explain_uses_api_key_from_environment(monkeypatch, capsys):

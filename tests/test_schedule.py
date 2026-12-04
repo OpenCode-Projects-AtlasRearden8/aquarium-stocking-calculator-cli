@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from aquastock.calculator import analyze_stocking
@@ -86,3 +88,27 @@ def test_reject_bad_week_counts(weeks):
     analysis = analysis_for(20, [("neon tetra", 6)], filter_gph=100)
     with pytest.raises(InputError):
         build_schedule(analysis, weeks=weeks)
+
+
+def test_ph_conflict_note_appears():
+    cardinal = replace(
+        DEFAULT_CATALOG.require("cardinal tetra"),
+        key="test-acid",
+        name="Test Acid Tetra",
+        ph_min=5.0,
+        ph_max=6.0,
+    )
+    livebearer = replace(
+        DEFAULT_CATALOG.require("guppy"),
+        key="test-alkaline",
+        name="Test Alkaline Guppy",
+        ph_min=7.5,
+        ph_max=8.0,
+    )
+    analysis = analyze_stocking(
+        30,
+        [StockRequest(cardinal, 6), StockRequest(livebearer, 3)],
+        filter_gph=150,
+    )
+    schedule = build_schedule(analysis, weeks=2)
+    assert "shared pH range" in schedule.weeks[0].note
